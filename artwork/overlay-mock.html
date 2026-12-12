@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<!--
+  Overlay mock — renders the mod's HUD panel at 4x with crisp text, transparent background.
+  Open this file in a browser, pick a state, click "Download PNG", then paste the PNG into
+  your 1280x720 artwork at offset (64, 64) from the top-left corner.
+
+  Values match HudRenderer.cs: padding 7, gaps 10/5, icon 24x12, border 1, nub 2x5, scale 4.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Don't Forget Time &amp; Battery — overlay mock</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root { color-scheme: dark; }
+  body {
+    margin: 0; min-height: 100vh; display: grid; place-items: center; gap: 24px;
+    background: #2b2b38; color: #f4e6c8;
+    font-family: ui-sans-serif, system-ui, sans-serif;
+  }
+  .wrap { display: grid; gap: 16px; justify-items: center; }
+  #stage {
+    /* checkerboard so you can see the transparent background */
+    background-image:
+      linear-gradient(45deg, #3a3a48 25%, transparent 25%),
+      linear-gradient(-45deg, #3a3a48 25%, transparent 25%),
+      linear-gradient(45deg, transparent 75%, #3a3a48 75%),
+      linear-gradient(-45deg, transparent 75%, #3a3a48 75%);
+    background-size: 24px 24px;
+    background-position: 0 0, 0 12px, 12px -12px, -12px 0;
+    padding: 40px;
+    border-radius: 8px;
+  }
+  canvas { display: block; }
+  .controls { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+  button {
+    font: inherit; font-size: 14px; padding: 8px 14px; border-radius: 6px; cursor: pointer;
+    border: 1px solid #6b6b80; background: #1b1b26; color: #f4e6c8;
+  }
+  button:hover { background: #242436; border-color: #e8b45a; }
+  button.primary { background: #e8b45a; color: #1b1b26; border-color: #e8b45a; font-weight: 700; }
+  p.hint { max-width: 620px; font-size: 13px; line-height: 1.5; opacity: .75; text-align: center; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div id="stage"><canvas id="c"></canvas></div>
+  <div class="controls">
+    <button data-state="normal">18:42 · 96%</button>
+    <button data-state="charging">18:42 · 96% charging</button>
+    <button data-state="low">23:58 · 9% low</button>
+    <button data-state="ac">18:42 · AC</button>
+    <button class="primary" id="download">Download PNG</button>
+  </div>
+  <p class="hint">
+    Transparent background, 4× scale. Paste into your 1280×720 art at x=64, y=64
+    (the mod uses 16 px from the edge at 1×).
+  </p>
+</div>
+
+<script>
+const SCALE = 4;
+const PADDING = 7 * SCALE;
+const GAP_TIME_BATTERY = 10 * SCALE;
+const GAP_ICON_TEXT = 5 * SCALE;
+const ICON_W = 24 * SCALE;
+const ICON_H = 12 * SCALE;
+const NUB_W = 2 * SCALE;
+const NUB_H = 5 * SCALE;
+const BORDER = 1 * SCALE;
+
+const COLORS = {
+  text: '#ffffff',
+  shadow: 'rgba(0,0,0,0.75)',
+  panel: 'rgba(0,0,0,0.45)',
+  outline: 'rgba(255,255,255,0.85)',
+  well: 'rgba(0,0,0,0.55)',
+  charge: '#78DC78',
+  low: '#EB554B',
+};
+
+const STATES = {
+  normal:   { time: '18:42', battery: '96%', percent: 96, fill: 'text',    icon: true },
+  charging: { time: '18:42', battery: '96%', percent: 96, fill: 'charge',  icon: true },
+  low:      { time: '23:58', battery: '9%',  percent: 9,  fill: 'low',     icon: true },
+  ac:       { time: '18:42', battery: 'AC',  percent: null, fill: 'text',  icon: false },
+};
+
+const canvas = document.getElementById('c');
+const ctx = canvas.getContext('2d');
+let state = 'normal';
+
+function fontSpec() {
+  return `700 ${12 * SCALE}px Silkscreen, "Courier New", monospace`;
+}
+
+// Round to whole pixels so edges stay crisp like the in-game draw.
+const snap = (v) => Math.round(v);
+
+function layout() {
+  const s = STATES[state];
+  ctx.font = fontSpec();
+  const timeW = s.time ? ctx.measureText(s.time).width : 0;
+  const batW = s.battery ? ctx.measureText(s.battery).width : 0;
+
+  const iconW = s.icon ? ICON_W : 0;
+  const iconGap = s.icon && s.battery ? GAP_ICON_TEXT : 0;
+  const batteryGroupW = iconW + iconGap + batW;
+  const groupGap = s.time && batteryGroupW ? GAP_TIME_BATTERY : 0;
+
+  const contentW = timeW + groupGap + batteryGroupW;
+  const contentH = Math.max(12 * SCALE, s.icon ? ICON_H : 0);
+  const boxW = contentW + PADDING * 2;
+  const boxH = contentH + PADDING * 2;
+
+  return { s, timeW, batW, iconW, iconGap, batteryGroupW, groupGap, contentW, contentH, boxW, boxH };
+}
+
+function draw() {
+  const L = layout();
+  const w = snap(L.boxW) + 2; // +2 so the 1px-ish edges never clip
+  const h = snap(L.boxH) + 2;
+
+  canvas.width = w;
+  canvas.height = h;
+  ctx.clearRect(0, 0, w, h);
+
+  // Panel.
+  ctx.fillStyle = COLORS.panel;
+  ctx.fillRect(0, 0, snap(L.boxW), snap(L.boxH));
+
+  const contentY = (L.boxH - L.contentH) / 2;
+  let x = PADDING;
+
+  // Clock with hard shadow.
+  ctx.font = fontSpec();
+  ctx.textBaseline = 'middle';
+  ctx.fillStyle = COLORS.shadow;
+  ctx.fillText(L.s.time, snap(x + 1 * SCALE), snap(contentY + L.contentH / 2 + 1 * SCALE));
+  ctx.fillStyle = COLORS.text;
+  ctx.fillText(L.s.time, snap(x), snap(contentY + L.contentH / 2));
+  x += L.timeW + L.groupGap;
+
+  // Battery icon.
+  if (L.s.icon) {
+    const iconY = contentY + (L.contentH - ICON_H) / 2;
+    const bodyW = ICON_W - NUB_W;
+
+    ctx.fillStyle = COLORS.outline;
+    ctx.fillRect(snap(x), snap(iconY), bodyW, ICON_H);
+
+    ctx.fillStyle = COLORS.well;
+    ctx.fillRect(snap(x + BORDER), snap(iconY + BORDER), bodyW - BORDER * 2, ICON_H - BORDER * 2);
+
+    const fillW = Math.round((bodyW - BORDER * 2) * L.s.percent / 100);
+    if (fillW > 0) {
+      ctx.fillStyle = COLORS[L.s.fill] ?? COLORS.text;
+      ctx.fillRect(snap(x + BORDER), snap(iconY + BORDER), fillW, ICON_H - BORDER * 2);
+    }
+
+    // Nub.
+    const nubY = iconY + (ICON_H - NUB_H) / 2;
+    ctx.fillStyle = COLORS.outline;
+    ctx.fillRect(snap(x + bodyW), snap(nubY), NUB_W, NUB_H);
+
+    x += L.iconW + L.iconGap;
+  }
+
+  // Battery text.
+  if (L.s.battery) {
+    ctx.fillStyle = COLORS.shadow;
+    ctx.fillText(L.s.battery, snap(x + 1 * SCALE), snap(contentY + L.contentH / 2 + 1 * SCALE));
+    ctx.fillStyle = COLORS.text;
+    ctx.fillText(L.s.battery, snap(x), snap(contentY + L.contentH / 2));
+  }
+}
+
+document.querySelectorAll('button[data-state]').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    state = btn.dataset.state;
+    draw();
+  });
+});
+
+document.getElementById('download').addEventListener('click', () => {
+  canvas.toBlob((blob) => {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `overlay-${state}@4x.png`;
+    a.click();
+    URL.revokeObjectURL(a.href);
+  }, 'image/png');
+});
+
+// Redraw once the pixel font is ready (and fall back gracefully if offline).
+if (document.fonts && document.fonts.ready) {
+  document.fonts.ready.then(draw);
+}
+draw();
+</script>
+</body>
+</html>

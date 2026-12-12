@@ -160,3 +160,11 @@ DontForgetTimeAndBattery/
 - This mod does not read or write save data and does not need to be installed by other players in multiplayer.
 - The overlay is drawn with the game's existing HUD sprite batch during `Display.RenderedHud`, so it doesn't interfere with menus or events.
 - Feel free to fork and tweak colours/placement; the code is deliberately dependency-free apart from SMAPI/MonoGame.
+
+## Promo artwork
+
+The mod needs no art assets. For the GitHub/Nexus images there is a complete art brief with
+copy-paste prompts, exact sizes and colours in [`artwork/PROMPTS.md`](artwork/PROMPTS.md),
+plus [`artwork/overlay-mock.html`](artwork/overlay-mock.html) to export the real HUD panel as a
+transparent PNG for compositing.
+
