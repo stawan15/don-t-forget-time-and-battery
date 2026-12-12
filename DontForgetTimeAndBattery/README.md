@@ -161,6 +161,12 @@ DontForgetTimeAndBattery/
 - The overlay is drawn with the game's existing HUD sprite batch during `Display.RenderedHud`, so it doesn't interfere with menus or events.
 - Feel free to fork and tweak colours/placement; the code is deliberately dependency-free apart from SMAPI/MonoGame.
 
+## Roadmap
+
+Planned overlay themes and "more than numbers" helpers (analog clock, day/night icon,
+segmented battery, bedtime countdown, break reminder) are described in
+[`docs/OVERLAY-DESIGN.md`](docs/OVERLAY-DESIGN.md).
+
 ## Promo artwork
 
 The mod needs no art assets. For the GitHub/Nexus images there is a complete art brief with
