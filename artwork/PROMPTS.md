@@ -3,6 +3,8 @@
 This document is the art brief for the mod's promotional images. It is written so you can
 copy the **prompt blocks** straight into Gemini (or any image model) and get a consistent set.
 
+**Tracking issue:** [#1](https://github.com/stawan15/don-t-forget-time-and-battery/issues/1)
+
 > **The mod itself needs no artwork.** It draws the clock, the battery icon and the dark box
 > entirely in code with the game's own font. These images are only for the GitHub page,
 > the README and (later) Nexus Mods.
