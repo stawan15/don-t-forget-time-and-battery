@@ -4,17 +4,21 @@
 
 A small [SMAPI](https://smapi.io/) mod for **Stardew Valley 1.6** that shows your **real-world clock** and your **laptop battery percentage** in the corner of the screen while you play. Never lose track of time (or forget to plug in) during "one more day".
 
+![Don't Forget Time & Battery preview](artwork/export/preview-1280x720.png)
+
 **[⬇ Download the latest release](https://github.com/stawan15/don-t-forget-time-and-battery/releases/latest)** — unzip it into your `Mods` folder and start the game through SMAPI.
 
 - Works on **Windows** and **macOS** (Linux is supported as a bonus).
 - No Harmony patches, no save data, no multiplayer sync: it's purely a client-side HUD overlay.
 - Optional [Generic Mod Config Menu](https://www.nexusmods.com/stardewvalley/mods/5098) integration, plus a plain `config.json`.
 
-```
- ┌──────────────────┐
- │ 18:42   96%      │
- └──────────────────┘
-```
+## What it looks like
+
+![HUD overlay close-up](artwork/export/detail-overlay.png)
+
+Press `F8` to toggle the overlay on/off — the battery icon fills green while charging and switches to red at low battery (`≤ 20%`):
+
+![Toggle and low-battery state demo](artwork/export/toggle.gif)
 
 ---
 
@@ -169,8 +173,9 @@ segmented battery, bedtime countdown, break reminder) are described in
 
 ## Promo artwork
 
-The mod needs no art assets. For the GitHub/Nexus images there is a complete art brief with
-copy-paste prompts, exact sizes and colours in [`artwork/PROMPTS.md`](artwork/PROMPTS.md),
-plus [`artwork/overlay-mock.html`](artwork/overlay-mock.html) to export the real HUD panel as a
-transparent PNG for compositing.
+The mod needs no art assets — the clock, battery icon and dark panel are drawn entirely in code.
+Finished GitHub/Nexus promo images live in [`artwork/export/`](artwork/export/) (raw AI-generated
+pixel-art backgrounds in [`artwork/source/`](artwork/source/), with the HUD overlay and text
+composited programmatically to match `HudRenderer.cs`). See [`artwork/PROMPTS.md`](artwork/PROMPTS.md)
+for the art brief and [`artwork/overlay-mock.html`](artwork/overlay-mock.html) for the interactive HUD mock.
 
