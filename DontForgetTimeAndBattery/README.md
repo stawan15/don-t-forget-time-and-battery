@@ -1,6 +1,10 @@
 # Don't Forget Time & Battery
 
+[![Latest release](https://img.shields.io/github/v/release/stawan15/don-t-forget-time-and-battery?label=download)](https://github.com/stawan15/don-t-forget-time-and-battery/releases/latest)
+
 A small [SMAPI](https://smapi.io/) mod for **Stardew Valley 1.6** that shows your **real-world clock** and your **laptop battery percentage** in the corner of the screen while you play. Never lose track of time (or forget to plug in) during "one more day".
+
+**[⬇ Download the latest release](https://github.com/stawan15/don-t-forget-time-and-battery/releases/latest)** — unzip it into your `Mods` folder and start the game through SMAPI.
 
 - Works on **Windows** and **macOS** (Linux is supported as a bonus).
 - No Harmony patches, no save data, no multiplayer sync: it's purely a client-side HUD overlay.
@@ -36,12 +40,15 @@ A small [SMAPI](https://smapi.io/) mod for **Stardew Valley 1.6** that shows you
 ## Install
 
 1. Install [SMAPI](https://smapi.io/) for your platform.
-2. Download / build this mod into a folder named `DontForgetTimeAndBattery`.
-3. Copy that folder into:
-   - **Windows:** `%APPDATA%\StardewValley\Mods` *(or the game's `Mods` folder if you use that layout)*
-   - **macOS:** `~/Library/Application Support/Steam/steamapps/common/Stardew Valley/Contents/MacOS/Mods`
+2. Download the **[latest release](https://github.com/stawan15/don-t-forget-time-and-battery/releases/latest)** and unzip it into your `Mods` folder.
+3. Or build from source (see below); the build copies itself into the default `Mods` folder.
 4. Launch the game **through SMAPI**.
 5. Press `F8` in-game to show/hide the overlay. Edit `config.json` (or use Generic Mod Config Menu) to move it.
+
+Default `Mods` locations if you install by hand:
+
+- **Windows:** `%APPDATA%\StardewValley\Mods` *(or the game's `Mods` folder if you use that layout)*
+- **macOS:** `~/Library/Application Support/Steam/steamapps/common/Stardew Valley/Contents/MacOS/Mods`
 
 ## Build from source
 
