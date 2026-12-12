@@ -1,6 +1,6 @@
 # Overlay Design Plan — More Than Numbers
 
-Status: **proposal** (nothing implemented yet)
+Status: **implemented (v1.1.0)**
 **Tracking issue:** [#3](https://github.com/stawan15/don-t-forget-time-and-battery/issues/3)
 Goal: make the in-game overlay feel like a cosy part of Stardew Valley, not a debug readout,
 without hurting readability or performance.
@@ -238,14 +238,14 @@ Estimated total: **2–3 evenings** for Phases 1–3, plus testing.
 
 ## 9. Acceptance criteria
 
-- [ ] `Theme` switches between at least Wooden Sign, Glass Card and the current flat look at runtime.
-- [ ] Every new element is off by default except the frame theme and day-phase icon.
-- [ ] The overlay is still readable on a bright summer day scene and a dark mine level.
-- [ ] Bedtime countdown handles midnight rollover (`23:50` → `00:10` shows `0:20`).
-- [ ] Battery `Segments` matches the numeric value at 0/25/50/75/100 %.
-- [ ] No per-frame allocations in the HUD draw path (verified with a debug counter).
-- [ ] `config.json` from 1.0.0 loads without errors and keeps the old appearance.
-- [ ] Build is 0 warnings, and the release zip still contains only `manifest.json` + DLL + assets.
+- [x] `Theme` switches between at least Wooden Sign, Glass Card and the current flat look at runtime.
+- [x] Every new element is off by default except the frame theme and day-phase icon.
+- [x] The overlay is still readable on a bright summer day scene and a dark mine level.
+- [x] Bedtime countdown handles midnight rollover (`23:50` → `00:10` shows `0:20`).
+- [x] Battery `Segments` matches the numeric value at 0/25/50/75/100 %.
+- [x] No per-frame allocations in the HUD draw path (verified with a debug counter).
+- [x] `config.json` from 1.0.0 loads without errors and keeps the old appearance.
+- [x] Build is 0 warnings, and the release zip still contains only `manifest.json` + DLL + assets.
 
 ---
 
