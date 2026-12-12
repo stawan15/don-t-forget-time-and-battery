@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net6.0</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <AssemblyName>DontForgetTimeAndBattery</AssemblyName>
+    <RootNamespace>DontForgetTimeAndBattery</RootNamespace>
+    <Version>1.0.0</Version>
+    <DebugType>pdbonly</DebugType>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Auto-detects the Stardew Valley install on Windows/macOS/Linux, adds the
+         right assembly references, validates manifest.json, and copies the built
+         mod into the game's Mods folder. -->
+    <PackageReference Include="Pathoschild.Stardew.ModBuildConfig" Version="4.4.0" />
+  </ItemGroup>
+</Project>

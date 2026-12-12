@@ -1,0 +1,11 @@
+{
+  "$schema": "https://smapi.io/schemas/manifest.json",
+  "Name": "Don't Forget Time & Battery",
+  "Author": "stawan15",
+  "Version": "1.0.0",
+  "Description": "Shows your real-world clock and laptop battery percentage on screen while you play.",
+  "UniqueID": "stawan15.DontForgetTimeAndBattery",
+  "EntryDll": "DontForgetTimeAndBattery.dll",
+  "MinimumApiVersion": "4.0.0",
+  "UpdateKeys": []
+}

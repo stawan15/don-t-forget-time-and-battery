@@ -1,0 +1,14 @@
+# Build output
+bin/
+obj/
+*.user
+*.suo
+.vs/
+
+# OS junk
+.DS_Store
+Thumbs.db
+
+# Local game installs / packaging leftovers
+*.zip
+Mods/
