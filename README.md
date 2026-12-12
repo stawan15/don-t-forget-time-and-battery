@@ -16,9 +16,15 @@ A small [SMAPI](https://smapi.io/) mod for **Stardew Valley 1.6** that shows you
 
 ![HUD overlay close-up](artwork/export/detail-overlay.png)
 
-Press `F8` to toggle the overlay on/off — the battery icon fills green while charging and switches to red at low battery (`≤ 20%`):
+Press `F8` to toggle the overlay on/off — the battery icon fills green while charging and switches to red with a `LOW` tag at low battery (`≤ 20%`):
 
 ![Toggle and low-battery state demo](artwork/export/toggle.gif)
+
+### Overlay themes & modules (v1.1.0)
+
+Choose from **6 built-in themes** (`WoodenSign`, `PaperNote`, `GlassCard`, `Vanilla`, `HighContrast`, `None`) or load your own 9-slice PNG frame — all switchable at runtime via Generic Mod Config Menu:
+
+![Overlay themes showcase](artwork/export/themes-showcase.png)
 
 ---
 
@@ -27,12 +33,14 @@ Press `F8` to toggle the overlay on/off — the battery icon fills green while c
 | Feature | Details |
 | --- | --- |
 | Real-life clock | 24-hour (`18:42`) or 12-hour (`6:42 PM`), optional seconds |
-| Battery percentage | Read from Windows `GetSystemPowerStatus` / macOS `pmset` / Linux sysfs |
-| Battery icon | Fills with the charge level; green while charging, red when low |
-| Battery refresh | Background thread, default every 30 s, never stalls the game |
-| Placement | Any corner, adjustable offset and scale |
-| Toggle | `F8` by default (configurable) |
-| Looks | Dark background box, text colour, opacity, shadow for readability |
+| Overlay themes | `WoodenSign` (seasonal wood + rope/nails), `PaperNote`, `GlassCard`, `Vanilla` (`Game1.menuTexture`), `HighContrast`, `None`, or custom 9-slice PNG |
+| Day-phase & analog clock | Sunrise/sun/sunset/moon icon by real time + optional 20 px live analog clock |
+| Battery percentage & styles | `Bar`, 4-cell `Segments`, circular `Donut`, or `Text`; green + charging bolt while charging; red + pulse + `LOW` tag when low |
+| Bedtime countdown | Midnight-safe `"HH:mm"` countdown + hourglass + urgency bar (amber `< 30 min`, red `< 10 min`) |
+| Break reminder & 2nd clock | Optional teacup `"stretch"` reminder every N minutes and optional second timezone row |
+| Polish & animations | Optional 150 ms `Fade` / `Slide` transitions and in-game seasonal accent icon |
+| Battery refresh | Background thread, default every 30 s; zero per-frame allocations in HUD draw |
+| Placement & toggle | Any corner, adjustable offset and scale; `F8` toggle by default (configurable) |
 | No battery? | On a desktop it shows `AC` (can be hidden) |
 
 ## Requirements
@@ -103,7 +111,28 @@ The built `DontForgetTimeAndBattery.dll` and `manifest.json` are also in `bin/Re
   "TextColor": "#FFFFFF",
 
   "LowBatteryThreshold": 20,
-  "BatteryRefreshSeconds": 30
+  "BatteryRefreshSeconds": 30,
+
+  // Appearance (1.1.0 — existing 1.0.0 configs migrate cleanly to Theme: "None")
+  "Theme": "WoodenSign",       // WoodenSign, PaperNote, GlassCard, Vanilla, HighContrast, None
+  "AccentColor": "#E8B45A",
+  "ShowDayPhaseIcon": true,
+  "ShowAnalogClock": false,
+  "BatteryStyle": "Bar",       // Segments, Bar, Donut, Text
+  "Animation": "None",         // None, Fade, Slide
+  "SeasonalAccent": false,
+
+  // Helpers (all off by default)
+  "Bedtime": "",               // e.g. "23:30" or "00:15"
+  "ShowBedtimeCountdown": false,
+  "BreakIntervalMinutes": 0,   // e.g. 45 (shows teacup + "stretch" for 20s)
+  "ShowSecondClock": false,
+  "SecondClockLabel": "BKK",
+  "SecondClockOffsetHours": 0,
+
+  // Advanced
+  "CustomFrameTexture": "",    // optional relative path, e.g. "assets/frame.png"
+  "FrameMargins": 8
 }
 ```
 
@@ -144,9 +173,10 @@ Reads happen on a background thread at most once per `BatteryRefreshSeconds`, so
 DontForgetTimeAndBattery/
 ├─ DontForgetTimeAndBattery.csproj   # net6.0, auto-detect game path
 ├─ manifest.json
-├─ ModEntry.cs                       # SMAPI events, toggle key, GMCM menu
+├─ ModEntry.cs                       # SMAPI events, config migration, toggle key, GMCM menu
 ├─ ModConfig.cs
-├─ HudRenderer.cs                    # layout + drawing
+├─ ConfigMigration.cs                # preserves 1.0.0 flat HUD appearance on upgrade
+├─ HudRenderer.cs                    # cached strings/layout + zero-allocation HUD draw
 ├─ IGenericModConfigMenuApi.cs       # soft dependency interface
 ├─ Battery/
 │  ├─ BatteryStatus.cs
@@ -156,6 +186,14 @@ DontForgetTimeAndBattery/
 │  ├─ WindowsBatteryReader.cs
 │  ├─ MacBatteryReader.cs
 │  └─ LinuxBatteryReader.cs
+├─ Overlay/
+│  ├─ OverlayTypes.cs                # enums, ThemeState, safe config parsers
+│  ├─ OverlayLayout.cs               # pixel-aligned layout engine
+│  ├─ TextureCache.cs                # procedural pixel textures + icons (IDisposable)
+│  ├─ PrimitiveDraw.cs               # 9-slice, rounded rect, analog hands, battery gauges
+│  ├─ IOverlayTheme.cs
+│  ├─ Themes/                        # WoodenSign, PaperNote, GlassCard, Vanilla, HighContrast, None
+│  └─ Modules/                       # Bedtime, BatterySegments, BreakReminder, Animator, DayPhase
 └─ README.md
 ```
 
@@ -165,11 +203,11 @@ DontForgetTimeAndBattery/
 - The overlay is drawn with the game's existing HUD sprite batch during `Display.RenderedHud`, so it doesn't interfere with menus or events.
 - Feel free to fork and tweak colours/placement; the code is deliberately dependency-free apart from SMAPI/MonoGame.
 
-## Roadmap
+## Design doc
 
-Planned overlay themes and "more than numbers" helpers (analog clock, day/night icon,
-segmented battery, bedtime countdown, break reminder) are described in
-[`docs/OVERLAY-DESIGN.md`](docs/OVERLAY-DESIGN.md).
+The overlay theme system and helper modules (analog clock, day-phase icon, segmented/donut battery,
+midnight-safe bedtime countdown, break reminder, seasonal accents, and custom 9-slice frames)
+were designed in [`docs/OVERLAY-DESIGN.md`](docs/OVERLAY-DESIGN.md) and shipped in v1.1.0.
 
 ## Promo artwork
 
