@@ -1,6 +1,7 @@
 # Overlay Design Plan — More Than Numbers
 
 Status: **proposal** (nothing implemented yet)
+**Tracking issue:** [#3](https://github.com/stawan15/don-t-forget-time-and-battery/issues/3)
 Goal: make the in-game overlay feel like a cosy part of Stardew Valley, not a debug readout,
 without hurting readability or performance.
 
