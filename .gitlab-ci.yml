@@ -1,0 +1,9 @@
+image: mcr.microsoft.com/powershell:latest
+
+stages:
+  - validate
+
+validate:
+  stage: validate
+  script:
+    - pwsh -NoProfile -File .gitlab/validate.ps1
